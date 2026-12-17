@@ -130,6 +130,16 @@ namespace :cucumber do
       end
       Rake::Task[task_name].enhance([watchdog_task])
     end
+    if filename == :kubernetes_supportconfig
+      # The supportconfig plugin waits up to 45 minutes for each container, one after another, which can exceed
+      # the default per-scenario watchdog (env.rb SCENARIO_HARD_LIMIT). Bump it to 5400s (90 min) for this run set only;
+      # `||=` still lets an explicit external override win.
+      watchdog_task = :"#{filename}_bump_scenario_watchdog"
+      task watchdog_task do
+        ENV['SCENARIO_HARD_LIMIT'] ||= '5400'
+      end
+      Rake::Task[task_name].enhance([watchdog_task])
+    end
     if filename == :kubernetes_storage_benchmark
       # The package download scenario is not tagged @long_running, so the default per-scenario watchdog
       # applies. Allow the configured download timeout plus 30 minutes for preflight, cache reset, and
